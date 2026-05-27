@@ -1,3 +1,10 @@
+## [2.7.2](https://github.com/zhangxiangliang/stock-api/compare/v2.7.1...v2.7.2) (2026-05-27)
+
+
+### Bug Fixes
+
+* scope demo storage ([cd8e2af](https://github.com/zhangxiangliang/stock-api/commit/cd8e2af2d09542d5e4442b661452035df9543c31))
+
 ## [2.7.1](https://github.com/zhangxiangliang/stock-api/compare/v2.7.0...v2.7.1) (2026-05-26)
 
 
