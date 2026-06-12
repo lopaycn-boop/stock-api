@@ -462,7 +462,17 @@ function asObject(value: unknown): Record<string, unknown> {
     return {};
   }
 
-  return value as Record<string, unknown>;
+  const obj = value as Record<string, unknown>;
+  const clean: Record<string, unknown> = {};
+
+  for (const key of Object.keys(obj)) {
+    if (key === "__proto__" || key === "constructor" || key === "prototype") {
+      continue;
+    }
+    clean[key] = obj[key];
+  }
+
+  return clean;
 }
 
 function requireString(value: unknown, name: string): string {

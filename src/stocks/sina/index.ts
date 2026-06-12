@@ -34,7 +34,7 @@ type SinaKlineRow = {
 const refererHeader = [["Referer", "https://finance.sina.com.cn/"]] as const;
 
 function getQuoteUrl(apiCodes: string[]): string {
-  return `https://hq.sinajs.cn/list=${apiCodes.join(",")}`;
+  return `https://hq.sinajs.cn/list=${apiCodes.map(encodeURIComponent).join(",")}`;
 }
 
 function getSearchUrl(key: string): string {
@@ -44,7 +44,7 @@ function getSearchUrl(key: string): string {
 }
 
 function getKlineUrl(apiCode: string, options: Required<KlineOptions>): string {
-  return `https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketData.getKLineData?symbol=${apiCode}&scale=${getScale(
+  return `https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketData.getKLineData?symbol=${encodeURIComponent(apiCode)}&scale=${getScale(
     options.period
   )}&ma=no&datalen=${options.count}`;
 }

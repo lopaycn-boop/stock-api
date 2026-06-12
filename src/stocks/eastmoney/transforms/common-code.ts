@@ -4,16 +4,25 @@ import {
 } from "../../base/utils/constant";
 import { StockCodeError } from "../../../errors";
 import { ERROR_COMMON_CODE } from "../../../utils/constant";
+import { isSafeStockCode } from "../../shared/code-mapper";
 
 export function transformEastmoneyCommonCode(code: string): string {
   const normalizedCode = String(code).toUpperCase();
 
   if (normalizedCode.startsWith(COMMON_SH)) {
-    return `1.${normalizedCode.slice(COMMON_SH.length)}`;
+    const value = normalizedCode.slice(COMMON_SH.length);
+    if (!isSafeStockCode(value)) {
+      throw new StockCodeError(ERROR_COMMON_CODE);
+    }
+    return `1.${value}`;
   }
 
   if (normalizedCode.startsWith(COMMON_SZ)) {
-    return `0.${normalizedCode.slice(COMMON_SZ.length)}`;
+    const value = normalizedCode.slice(COMMON_SZ.length);
+    if (!isSafeStockCode(value)) {
+      throw new StockCodeError(ERROR_COMMON_CODE);
+    }
+    return `0.${value}`;
   }
 
   throw new StockCodeError(ERROR_COMMON_CODE);
