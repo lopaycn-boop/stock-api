@@ -5,10 +5,12 @@ import eastmoney from "./eastmoney";
 import sina from "./sina";
 import tencent from "./tencent";
 import { getProviderCapabilities } from "./shared/capabilities";
+import {
+  sourceNames,
+  type SourceName,
+} from "./shared/source-names";
 
-export type StockProviderName = "eastmoney" | "sina" | "tencent";
-
-const sourceNames: StockProviderName[] = ["tencent", "sina", "eastmoney"];
+export type StockProviderName = SourceName;
 
 export function getSources(): StockProviderName[] {
   return [...sourceNames];

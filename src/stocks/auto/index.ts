@@ -6,6 +6,7 @@ import eastmoney from "../eastmoney";
 import sina from "../sina";
 import { normalizeStock } from "../shared/normalize";
 import {
+  isAvailableStock,
   normalizeCodes,
   StockProviderApi,
   StockProviderInspection,
@@ -137,10 +138,6 @@ async function searchProviderStocks(
   } catch {
     return [];
   }
-}
-
-function isAvailableStock(stock: Stock | undefined): stock is Stock {
-  return Boolean(stock && stock.name !== DEFAULT_STOCK.name);
 }
 
 export default Auto;

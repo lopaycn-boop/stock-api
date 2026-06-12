@@ -1,25 +1,14 @@
 import {
-  COMMON_HK,
-  COMMON_SH,
-  COMMON_SZ,
-  COMMON_US,
-} from "../../../stocks/base/utils/constant";
-import {
   SINA_HK,
   SINA_SH,
   SINA_SZ,
   SINA_US,
 } from "../../../stocks/sina/utils/constant";
 import { ERROR_COMMON_CODE } from "../../../utils/constant";
-import { createCodeMapper } from "../../shared/code-mapper";
+import { commonPrefixes, createCodeMapper } from "../../shared/code-mapper";
 
 const SinaCommonCodeTransform = createCodeMapper({
-  inputPrefixes: {
-    SZ: COMMON_SZ,
-    SH: COMMON_SH,
-    HK: COMMON_HK,
-    US: COMMON_US,
-  },
+  inputPrefixes: commonPrefixes,
   outputPrefixes: {
     SZ: SINA_SZ,
     SH: SINA_SH,

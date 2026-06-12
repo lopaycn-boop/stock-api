@@ -4,9 +4,11 @@ import { stocks } from "./index";
 import StockApi from "./types/stocks";
 import { KlineAdjust, KlinePeriod } from "./types/utils/kline";
 import { runMcpServer } from "./mcp/server";
-
-type SourceName = "eastmoney" | "sina" | "tencent";
-type CliSourceName = "auto" | SourceName;
+import { isKlineAdjust, isKlinePeriod } from "./stocks/shared/kline";
+import {
+  sourceNamesWithAuto,
+  type SourceNameWithAuto,
+} from "./stocks/shared/source-names";
 
 type ParsedArgs = {
   command?: string;
@@ -14,11 +16,8 @@ type ParsedArgs = {
   count?: number;
   period?: KlinePeriod;
   values: string[];
-  source: CliSourceName;
+  source: SourceNameWithAuto;
 };
-
-const sourceNames: SourceName[] = ["tencent", "sina", "eastmoney"];
-const cliSourceNames: CliSourceName[] = ["auto", ...sourceNames];
 
 run(process.argv.slice(2)).catch((error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
@@ -80,7 +79,7 @@ function parseArgs(args: string[]): ParsedArgs {
   let adjust: KlineAdjust | undefined;
   let count: number | undefined;
   let period: KlinePeriod | undefined;
-  let source: CliSourceName = "auto";
+  let source: SourceNameWithAuto = "auto";
 
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
@@ -144,20 +143,12 @@ function parseArgs(args: string[]): ParsedArgs {
   return { adjust, command, count, period, source, values };
 }
 
-function getSource(source: CliSourceName): StockApi {
+function getSource(source: SourceNameWithAuto): StockApi {
   return stocks[source];
 }
 
-function isCliSourceName(value: string | undefined): value is CliSourceName {
-  return cliSourceNames.includes(value as CliSourceName);
-}
-
-function isKlinePeriod(value: string | undefined): value is KlinePeriod {
-  return value === "day" || value === "week" || value === "month";
-}
-
-function isKlineAdjust(value: string | undefined): value is KlineAdjust {
-  return value === "none" || value === "qfq" || value === "hfq";
+function isCliSourceName(value: string | undefined): value is SourceNameWithAuto {
+  return sourceNamesWithAuto.includes(value as SourceNameWithAuto);
 }
 
 function requireValues(values: string[], usage: string): void {

@@ -1,5 +1,5 @@
 import Stock from "../../../types/utils/stock";
-import { DEFAULT_NUMBER, DEFAULT_STRING } from "../../../utils/constant";
+import { computePercent, normalizeStockCode, numberAt } from "../../shared/stock-parse";
 
 export function parseTencentStock(code: string, params: string[]): Stock {
   const now = getTencentStockNow(params);
@@ -8,7 +8,7 @@ export function parseTencentStock(code: string, params: string[]): Stock {
   return {
     code: getTencentStockCode(code),
     name: getTencentStockName(params),
-    percent: now ? now / yesterday - 1 : DEFAULT_NUMBER,
+    percent: computePercent(now, yesterday),
     now,
     low: getTencentStockLow(params),
     high: getTencentStockHigh(params),
@@ -17,11 +17,11 @@ export function parseTencentStock(code: string, params: string[]): Stock {
 }
 
 export function getTencentStockCode(code: string): string {
-  return String(code).toUpperCase();
+  return normalizeStockCode(code);
 }
 
 export function getTencentStockName(params: string[]): string {
-  return String(params[1] || DEFAULT_STRING);
+  return String(params[1] || "---");
 }
 
 export function getTencentStockNow(params: string[]): number {
@@ -41,9 +41,7 @@ export function getTencentStockYesterday(params: string[]): number {
 }
 
 export function getTencentStockPercent(params: string[]): number {
-  const now = getTencentStockNow(params);
-  const yesterday = getTencentStockYesterday(params);
-  return now ? now / yesterday - 1 : DEFAULT_NUMBER;
+  return computePercent(getTencentStockNow(params), getTencentStockYesterday(params));
 }
 
 const TencentStockTransform = {
@@ -57,9 +55,5 @@ const TencentStockTransform = {
   getPercent: getTencentStockPercent,
   getStock: parseTencentStock,
 };
-
-function numberAt(params: string[], index: number): number {
-  return Number(params[index] || DEFAULT_NUMBER);
-}
 
 export default TencentStockTransform;

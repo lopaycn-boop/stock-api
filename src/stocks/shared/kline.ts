@@ -53,6 +53,14 @@ export function isAvailableKlines(klines: Kline[]): boolean {
   return klines.length > 0;
 }
 
+export function isKlinePeriod(value: string | undefined): value is KlinePeriod {
+  return value === "day" || value === "week" || value === "month";
+}
+
+export function isKlineAdjust(value: string | undefined): value is KlineAdjust {
+  return value === "none" || value === "qfq" || value === "hfq";
+}
+
 function normalizePeriod(period: KlinePeriod | undefined): KlinePeriod {
   return period || defaultOptions.period;
 }

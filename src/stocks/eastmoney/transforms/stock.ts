@@ -1,5 +1,6 @@
 import Stock from "../../../types/utils/stock";
 import { DEFAULT_NUMBER, DEFAULT_STRING } from "../../../utils/constant";
+import { computePercent, normalizeStockCode } from "../../shared/stock-parse";
 
 export type EastmoneyQuote = {
   f2?: number | string;
@@ -26,7 +27,7 @@ export function parseEastmoneyStock(code: string, quote?: EastmoneyQuote): Stock
   return {
     code: getEastmoneyStockCode(code),
     name: getEastmoneyStockName(quote),
-    percent: percentValue ? percentValue / 100 : now && yesterday ? now / yesterday - 1 : DEFAULT_NUMBER,
+    percent: percentValue ? percentValue / 100 : computePercent(now, yesterday),
     now,
     low: getEastmoneyStockLow(quote),
     high: getEastmoneyStockHigh(quote),
@@ -35,7 +36,7 @@ export function parseEastmoneyStock(code: string, quote?: EastmoneyQuote): Stock
 }
 
 export function getEastmoneyStockCode(code: string): string {
-  return String(code).toUpperCase();
+  return normalizeStockCode(code);
 }
 
 export function getEastmoneyStockName(quote?: EastmoneyQuote): string {
@@ -62,9 +63,7 @@ export function getEastmoneyStockPercent(quote?: EastmoneyQuote): number {
   const percentValue = numberValue(quote?.f170 ?? quote?.f3);
   if (percentValue) return percentValue / 100;
 
-  const now = getEastmoneyStockNow(quote);
-  const yesterday = getEastmoneyStockYesterday(quote);
-  return now && yesterday ? now / yesterday - 1 : DEFAULT_NUMBER;
+  return computePercent(getEastmoneyStockNow(quote), getEastmoneyStockYesterday(quote));
 }
 
 const EastmoneyStockTransform = {

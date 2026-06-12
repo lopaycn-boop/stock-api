@@ -8,6 +8,7 @@ import Kline, { KlineOptions } from "../../types/utils/kline";
 import Stock, { StockSource } from "../../types/utils/stock";
 import { assertProviderFeatureSupported } from "./capabilities";
 import { normalizeStock } from "./normalize";
+import { getErrorMessage } from "../../utils/error";
 
 type CodeTransform = {
   transform(code: string): string;
@@ -189,12 +190,8 @@ export async function createStockInspection(
   }
 }
 
-function isAvailableStock(stock: Stock | undefined): stock is Stock {
+export function isAvailableStock(stock: Stock | undefined): stock is Stock {
   return Boolean(stock && stock.name !== DEFAULT_STOCK.name);
-}
-
-function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 async function requestText(options: {
