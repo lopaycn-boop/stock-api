@@ -16,6 +16,7 @@ import {
   normalizeKlineOptions,
 } from "../shared/kline";
 import Kline, { KlineOptions } from "../../types/utils/kline";
+import { StockParseError } from "../../errors";
 import fetch from "../../utils/fetch";
 import { loadBrowserScriptValue } from "../../utils/browser-script";
 
@@ -70,7 +71,12 @@ async function getKlines(code: string, options?: KlineOptions): Promise<Kline[]>
 
 async function requestJson<T>(url: string): Promise<T> {
   const response = await fetch.get(url).set("Accept", "application/json,text/plain,*/*");
-  return JSON.parse(response.text) as T;
+
+  try {
+    return JSON.parse(response.text) as T;
+  } catch {
+    throw new StockParseError("Failed to parse tencent JSON response");
+  }
 }
 
 /**

@@ -45,27 +45,51 @@ export function createAutoStockApi(autoProviders: AutoStockProvider[]): AutoStoc
     },
 
     async getKlines(code: string, options?: KlineOptions): Promise<Kline[]> {
-      for (const provider of getKlineProviders(autoProviders)) {
-        const klines = await getProviderKlines(provider, code, options);
+      let lastError: unknown;
+      let anySucceeded = false;
 
-        if (klines.length > 0) {
-          return klines;
+      for (const provider of getKlineProviders(autoProviders)) {
+        try {
+          const klines = await provider.api.getKlines(code, options);
+          anySucceeded = true;
+
+          if (klines.length > 0) {
+            return klines;
+          }
+        } catch (error) {
+          lastError = error;
         }
+      }
+
+      if (!anySucceeded && lastError !== undefined) {
+        throw lastError;
       }
 
       return [];
     },
 
     async searchStocks(key: string): Promise<Stock[]> {
-      for (const provider of autoProviders) {
-        const stocks = await searchProviderStocks(provider, key);
-        const availableStocks = stocks.filter(isAvailableStock);
+      let lastError: unknown;
+      let anySucceeded = false;
 
-        if (availableStocks.length > 0) {
-          return availableStocks.map((stock) =>
-            normalizeStock(stock, provider.name)
-          );
+      for (const provider of autoProviders) {
+        try {
+          const results = await provider.api.searchStocks(key);
+          anySucceeded = true;
+          const availableStocks = results.filter(isAvailableStock);
+
+          if (availableStocks.length > 0) {
+            return availableStocks.map((stock) =>
+              normalizeStock(stock, provider.name)
+            );
+          }
+        } catch (error) {
+          lastError = error;
         }
+      }
+
+      if (!anySucceeded && lastError !== undefined) {
+        throw lastError;
       }
 
       return [];
@@ -114,29 +138,6 @@ function getKlineProviders(autoProviders: AutoStockProvider[]): AutoStockProvide
       (order.get(left.name) ?? Number.MAX_SAFE_INTEGER) -
       (order.get(right.name) ?? Number.MAX_SAFE_INTEGER)
   );
-}
-
-async function getProviderKlines(
-  provider: AutoStockProvider,
-  code: string,
-  options?: KlineOptions
-): Promise<Kline[]> {
-  try {
-    return await provider.api.getKlines(code, options);
-  } catch {
-    return [];
-  }
-}
-
-async function searchProviderStocks(
-  provider: AutoStockProvider,
-  key: string
-): Promise<Stock[]> {
-  try {
-    return await provider.api.searchStocks(key);
-  } catch {
-    return [];
-  }
 }
 
 function isAvailableStock(stock: Stock | undefined): stock is Stock {

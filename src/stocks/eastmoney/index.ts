@@ -1,5 +1,6 @@
 import Stock from "../../types/utils/stock";
 import Kline, { KlineOptions } from "../../types/utils/kline";
+import { StockParseError, StockRequestError } from "../../errors";
 import { isBrowserRuntime, loadBrowserJsonp } from "../../utils/browser-script";
 import { DEFAULT_STOCK } from "../../utils/constant";
 import fetch from "../../utils/fetch";
@@ -169,7 +170,11 @@ async function requestJson<T>(url: string, retries = 0): Promise<T> {
         .retries(0)
         .timeout(requestTimeoutMs);
 
-      return JSON.parse(response.text) as T;
+      try {
+        return JSON.parse(response.text) as T;
+      } catch {
+        throw new StockParseError("Failed to parse eastmoney JSON response");
+      }
     } catch (error) {
       lastError = error;
     }
@@ -234,6 +239,10 @@ async function requestJsonFromHosts<T>(
   url: string,
   hosts: string[]
 ): Promise<T> {
+  if (hosts.length === 0) {
+    throw new StockRequestError("No hosts available for eastmoney request");
+  }
+
   let lastError: unknown;
 
   for (const host of hosts) {

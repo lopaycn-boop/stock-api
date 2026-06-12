@@ -9,6 +9,7 @@ import {
   COMMON_SZ,
   COMMON_US,
 } from "../../stocks/base/utils/constant";
+import { StockParseError } from "../../errors";
 import {
   createStockProvider,
   getAssignedValue,
@@ -86,7 +87,11 @@ async function requestJson<T>(url: string): Promise<T> {
     .set("Accept", "application/json,text/plain,*/*")
     .set("Referer", "https://finance.sina.com.cn/");
 
-  return JSON.parse(response.text) as T;
+  try {
+    return JSON.parse(response.text) as T;
+  } catch {
+    throw new StockParseError("Failed to parse sina JSON response");
+  }
 }
 
 function getScale(period: KlineOptions["period"]): string {
