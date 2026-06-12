@@ -51,7 +51,7 @@ async function getKlines(code: string, options?: KlineOptions): Promise<Kline[]>
   const dataKey = `${adjustPrefix}${normalizedOptions.period}`;
   const adjustParam =
     normalizedOptions.adjust === "none" ? "" : `,${normalizedOptions.adjust}`;
-  const url = `https://web.ifzq.gtimg.cn/appstock/app/${endpoint}?param=${apiCode},${normalizedOptions.period},,,${normalizedOptions.count}${adjustParam}`;
+  const url = `https://web.ifzq.gtimg.cn/appstock/app/${endpoint}?param=${encodeURIComponent(apiCode)},${normalizedOptions.period},,,${normalizedOptions.count}${adjustParam}`;
   const response = await requestJson<TencentKlineResponse>(url);
   const rows = response.data?.[apiCode]?.[dataKey] || [];
 
@@ -84,7 +84,7 @@ const Tencent = createStockProvider({
     delimiter: "~",
     encoding: "gbk",
     getUrl(apiCodes) {
-      return `https://qt.gtimg.cn/q=${apiCodes.join(",")}`;
+      return `https://qt.gtimg.cn/q=${apiCodes.map(encodeURIComponent).join(",")}`;
     },
     isMissing(row, apiCode) {
       return !row.includes(apiCode);

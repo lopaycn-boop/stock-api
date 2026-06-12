@@ -44,6 +44,11 @@ export function createCodeMapper(options: {
     }
 
     const value = code.replace(inputPrefix, "");
+
+    if (!isSafeStockCode(value)) {
+      throw new StockCodeError(options.unknownError);
+    }
+
     const normalizedValue = options.formatOutputCode
       ? options.formatOutputCode(market, value)
       : value;
@@ -130,6 +135,12 @@ export function createUnimplementedCodeMapper(options: {
 }
 
 export { commonPrefixes };
+
+const SAFE_CODE_PATTERN = /^[A-Za-z0-9.]+$/;
+
+export function isSafeStockCode(code: string): boolean {
+  return SAFE_CODE_PATTERN.test(code);
+}
 
 function getMarket(code: string, prefixes: PrefixMap): Market | undefined {
   return (Object.keys(prefixes) as Market[]).find((market) =>

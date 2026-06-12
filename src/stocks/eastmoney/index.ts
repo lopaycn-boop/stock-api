@@ -44,7 +44,11 @@ type EastmoneyKlineResponse = {
 
 const quoteFields = "f43,f44,f45,f57,f58,f60,f170";
 const klineFields = "f51,f52,f53,f54,f55,f56";
+
+// Public Eastmoney web-interface tokens — not secret credentials.
 const suggestToken = "D43BF722C8E33BDC906FB84D85E326E8";
+const klineUserToken = "7eea3edcaed734bea9cbfc24409ed989";
+
 const requestTimeoutMs = 4000;
 const defaultPush2Host = "push2delay.eastmoney.com";
 const defaultPush2HisHost = "push2his.eastmoney.com";
@@ -107,7 +111,7 @@ async function getKlines(code: string, options?: KlineOptions): Promise<Kline[]>
 
   const normalizedOptions = normalizeKlineOptions(options);
   const apiCode = EastmoneyCommonCodeTransform.transform(code);
-  const url = `https://${defaultPush2HisHost}/api/qt/stock/kline/get?fields1=f1,f2,f3,f4,f5,f6&fields2=${klineFields}&ut=7eea3edcaed734bea9cbfc24409ed989&klt=${getKlinePeriodCode(
+  const url = `https://${defaultPush2HisHost}/api/qt/stock/kline/get?fields1=f1,f2,f3,f4,f5,f6&fields2=${klineFields}&ut=${klineUserToken}&klt=${getKlinePeriodCode(
     normalizedOptions.period
   )}&fqt=${getAdjustCode(normalizedOptions.adjust)}&secid=${encodeURIComponent(
     apiCode
