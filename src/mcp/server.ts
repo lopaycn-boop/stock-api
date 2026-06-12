@@ -4,11 +4,15 @@ import { Readable, Writable } from "node:stream";
 
 import { stocks } from "../index";
 import { KlineAdjust, KlinePeriod } from "../types/utils/kline";
-import { StockSource } from "../types/utils/stock";
 import { StockProviderApi } from "../stocks/shared/provider";
+import { getErrorMessage } from "../utils/error";
+import { isKlineAdjust, isKlinePeriod } from "../stocks/shared/kline";
+import {
+  sourceNamesWithAuto,
+  type SourceNameWithAuto,
+} from "../stocks/shared/source-names";
 
-type SourceName = Exclude<StockSource, "base">;
-type McpSourceName = "auto" | SourceName;
+type McpSourceName = SourceNameWithAuto;
 type JsonRpcId = number | string | null;
 
 type JsonRpcRequest = {
@@ -82,8 +86,7 @@ type InspectStockArgs = {
   source?: unknown;
 };
 
-const sourceNames: SourceName[] = ["tencent", "sina", "eastmoney"];
-const mcpSourceNames: McpSourceName[] = ["auto", ...sourceNames];
+const mcpSourceNames = sourceNamesWithAuto;
 const packageVersion = readPackageVersion();
 
 const tools: McpTool[] = [
@@ -421,7 +424,7 @@ function optionalKlinePeriod(value: unknown): KlinePeriod | undefined {
   }
 
   const period = requireString(value, "period");
-  if (period !== "day" && period !== "week" && period !== "month") {
+  if (!isKlinePeriod(period)) {
     throw new Error(`Invalid period: ${period}`);
   }
 
@@ -434,7 +437,7 @@ function optionalKlineAdjust(value: unknown): KlineAdjust | undefined {
   }
 
   const adjust = requireString(value, "adjust");
-  if (adjust !== "none" && adjust !== "qfq" && adjust !== "hfq") {
+  if (!isKlineAdjust(adjust)) {
     throw new Error(`Invalid adjust: ${adjust}`);
   }
 
@@ -543,10 +546,6 @@ function createError(
 
 function writeMessage(output: Writable, message: unknown): void {
   output.write(`${JSON.stringify(message)}\n`);
-}
-
-function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 function readPackageVersion(): string {

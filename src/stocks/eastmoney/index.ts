@@ -1,7 +1,6 @@
 import Stock from "../../types/utils/stock";
 import Kline, { KlineOptions } from "../../types/utils/kline";
 import { isBrowserRuntime, loadBrowserJsonp } from "../../utils/browser-script";
-import { DEFAULT_STOCK } from "../../utils/constant";
 import fetch from "../../utils/fetch";
 import { assertProviderFeatureSupported } from "../shared/capabilities";
 import {
@@ -9,6 +8,7 @@ import {
   normalizeKlineOptions,
 } from "../shared/kline";
 import {
+  createMissingStock,
   createStockInspection,
   normalizeCodes,
   StockProviderApi,
@@ -224,10 +224,6 @@ function parseSuggestCode(item: EastmoneySuggestItem): string {
   if (market === "1") return `SH${code}`;
   if (market === "0") return `SZ${code}`;
   return "";
-}
-
-function createMissingStock(code: string): Stock {
-  return { ...DEFAULT_STOCK, code };
 }
 
 async function requestJsonFromHosts<T>(

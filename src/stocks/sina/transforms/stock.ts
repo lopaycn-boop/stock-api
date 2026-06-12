@@ -6,6 +6,7 @@ import {
 } from "../../../stocks/base/utils/constant";
 import Stock from "../../../types/utils/stock";
 import { DEFAULT_NUMBER, DEFAULT_STRING } from "../../../utils/constant";
+import { computePercent, normalizeStockCode, numberAt, stringAt } from "../../shared/stock-parse";
 
 type SinaMarketFields = {
   name: number;
@@ -28,9 +29,9 @@ export function parseSinaStock(code: string, params: string[]): Stock {
   const yesterday = fields ? numberAt(params, fields.yesterday) : DEFAULT_NUMBER;
 
   return {
-    code: String(code).toUpperCase(),
-    name: fields ? stringAt(params, fields.name) : DEFAULT_STRING,
-    percent: now ? now / yesterday - 1 : DEFAULT_NUMBER,
+    code: normalizeStockCode(code),
+    name: fields ? stringAt(params, fields.name) : "---",
+    percent: computePercent(now, yesterday),
     now,
     low: fields ? numberAt(params, fields.low) : DEFAULT_NUMBER,
     high: fields ? numberAt(params, fields.high) : DEFAULT_NUMBER,
@@ -39,7 +40,7 @@ export function parseSinaStock(code: string, params: string[]): Stock {
 }
 
 export function getSinaStockCode(code: string): string {
-  return String(code).toUpperCase();
+  return normalizeStockCode(code);
 }
 
 export function getSinaStockName(code: string, params: string[]): string {
@@ -64,9 +65,7 @@ export function getSinaStockYesterday(code: string, params: string[]): number {
 }
 
 export function getSinaStockPercent(code: string, params: string[]): number {
-  const now = getSinaStockNow(code, params);
-  const yesterday = getSinaStockYesterday(code, params);
-  return now ? now / yesterday - 1 : DEFAULT_NUMBER;
+  return computePercent(getSinaStockNow(code, params), getSinaStockYesterday(code, params));
 }
 
 const SinaStockTransform = {
@@ -88,14 +87,6 @@ function getSinaStockNumber(
 ): number {
   const fields = fieldMap[code.slice(0, 2)];
   return fields ? numberAt(params, fields[field]) : DEFAULT_NUMBER;
-}
-
-function numberAt(params: string[], index: number): number {
-  return Number(params[index] || DEFAULT_NUMBER);
-}
-
-function stringAt(params: string[], index: number): string {
-  return String(params[index] || DEFAULT_STRING);
 }
 
 export default SinaStockTransform;
